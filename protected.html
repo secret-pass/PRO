@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Protected Area</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>Protected Folder</h1>
+    <div class="spacer"></div>
+    <button id="logoutBtn">Logout</button>
+  </header>
+
+  <main class="card">
+    <p class="muted">Files inside <code>/protected/</code> (Firebase Storage)</p>
+    <p>
+          <ul>
+    <li>PDF 1: <a href="files/COC_Insta_merged.pdf" target="_blank">Open</a> | <a href="files/pdf1.pdf" download>Download</a></li>
+  </ul>
+    </p>
+    <ul id="fileList" class="list"></ul>
+    <p id="msg" class="msg"></p>
+  </main>
+
+  <script type="module">
+    // Firebase v12.2.1 everywhere
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
+    import { getStorage, ref, listAll, getDownloadURL } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-storage.js";
+
+    // ✅ SAME Firebase config as index.html
+    const firebaseConfig = {
+      apiKey: "AIzaSyCvpvwy_UQSLW9LhJE69oE4YZ5oFzquv6Y",
+      authDomain: "secret-pass-ba438.firebaseapp.com",
+      projectId: "secret-pass-ba438",
+      storageBucket: "secret-pass-ba438.appspot.com", // <-- fix .appspot.com
+      messagingSenderId: "628241423201",
+      appId: "1:628241423201:web:a80f3548c1381d21fe4320",
+      measurementId: "G-YJJNDKGLPK"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const storage = getStorage(app);
+
+    const msg = document.getElementById('msg');
+    const fileList = document.getElementById('fileList');
+
+    // Only allow signed-in users
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = 'index.html'; // Redirect if not signed in
+        return;
+      }
+      try {
+        const folderRef = ref(storage, 'protected');
+        const result = await listAll(folderRef);
+
+        if (result.items.length === 0 && result.prefixes.length === 0) {
+          msg.textContent = 'No files found in /protected/.';
+          return;
+        }
+
+        // List subfolders
+        for (const prefix of result.prefixes) {
+          const li = document.createElement('li');
+          li.textContent = `[Folder] ${prefix.name}`;
+          fileList.appendChild(li);
+        }
+
+        // List files with links
+        for (const itemRef of result.items) {
+          const url = await getDownloadURL(itemRef);
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = url;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.textContent = itemRef.name;
+          li.appendChild(a);
+          fileList.appendChild(li);
+        }
+      } catch (e) {
+        console.error(e);
+        msg.textContent = 'Error loading files. Check Storage rules & folder name.';
+      }
+    });
+
+    // Logout
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await signOut(auth);
+      window.location.href = 'index.html';
+    });
+  </script>
+</body>
+</html>

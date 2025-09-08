@@ -1,0 +1,66 @@
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Secure Login</title>
+    <link rel="stylesheet" href="styles.css" />
+    </head>
+    <body>
+    <main class="card">
+        <h1>Enter Password</h1>
+        <p class="muted">Access is restricted. Please enter the shared password.</p>
+
+        <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="••••••••" />
+        </div>
+
+        <button id="loginBtn">Unlock</button>
+        <p id="msg" class="msg"></p>
+    </main>
+
+    <!-- Firebase SDKs (modular) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-analytics.js";
+        import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
+
+        // 1) Paste YOUR config here
+    
+        const firebaseConfig = {
+        apiKey: "AIzaSyCvpvwy_UQSLW9LhJE69oE4YZ5oFzquv6Y",
+        authDomain: "secret-pass-ba438.firebaseapp.com",
+        projectId: "secret-pass-ba438",
+        storageBucket: "secret-pass-ba438.firebasestorage.app",
+        messagingSenderId: "628241423201",
+        appId: "1:628241423201:web:a80f3548c1381d21fe4320",
+        measurementId: "G-YJJNDKGLPK"
+        };
+
+        // 2) Set your shared email here (kept out of the UI)
+        const SHARED_EMAIL = "akashseervi2002@gmail.com"; // <-- CHANGE ME
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        const auth = getAuth(app);
+
+        const msg = document.getElementById('msg');
+        document.getElementById('loginBtn').addEventListener('click', async () => {
+        msg.textContent = '';
+        const password = document.getElementById('password').value.trim();
+        if (!password) { msg.textContent = 'Please enter the password.'; return; }
+        try {
+            await signInWithEmailAndPassword(auth, SHARED_EMAIL, password);
+            window.location.href = 'protected.html';
+        } catch (err) {
+            msg.textContent = 'Wrong password. Please try again.';
+        }
+        });
+
+        // Optional: submit on Enter
+        document.getElementById('password').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') document.getElementById('loginBtn').click();
+        });
+    </script>
+    </body>
+    </html>
